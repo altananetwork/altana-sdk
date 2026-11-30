@@ -34,6 +34,21 @@
   margin-bottom: -18px;
 }
 
+/* The part of the subject a page covers, set after a drawn divider, as in
+   "SDK | PAYMENTS" (<Eyebrow section="Payments">SDK</Eyebrow>). The divider is
+   a 1px rule at cap height on the baseline, in the label's own color but
+   lighter, with an even gap on each side. Never a separator character. */
+.altana-eyebrow .eyebrow-part::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 0.73em;
+  margin: 0 10px 0 6px;
+  vertical-align: baseline;
+  background: currentColor;
+  opacity: 0.35;
+}
+
 /* ------------------------------------------------------------------ */
 /* Homepage                                                            */
 /* The welcome page uses the regular docs layout (sidebar visible);    */
@@ -247,83 +262,6 @@ h1.home-title {
 .home-start-code .vocs_Pre code {
   font-size: 12px;
   line-height: 1.65;
-}
-
-/* ------------------------------------------------------------------ */
-/* Live demo banner: full width strip between quickstart and explore   */
-/* ------------------------------------------------------------------ */
-
-.home-demo-banner {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 48px 0 0;
-  padding: 20px 24px;
-  border: 1px solid var(--vocs-color_border);
-  border-radius: 12px;
-  background: var(--altana-blue-tint);
-  text-decoration: none !important;
-  transition: border-color 0.15s ease;
-}
-
-.home-demo-banner:hover {
-  border-color: var(--altana-blue);
-}
-
-.home-demo-banner .banner-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--altana-blue);
-  flex-shrink: 0;
-}
-
-.home-demo-banner .banner-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.home-demo-banner .banner-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--vocs-color_heading);
-}
-
-.home-demo-banner .banner-desc {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--vocs-color_text2);
-}
-
-.home-demo-banner .banner-cta {
-  margin-left: auto;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: #3665e4;
-  color: #ffffff;
-  border-radius: 8px;
-  font-size: 17px;
-  line-height: 1;
-  transition: background 0.15s ease;
-}
-
-.home-demo-banner:hover .banner-cta {
-  background: var(--altana-blue-deep);
-}
-
-@media (max-width: 720px) {
-  .home-demo-banner {
-    flex-wrap: wrap;
-  }
-  .home-demo-banner .banner-cta {
-    margin-left: 50px;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1001,4 +939,34 @@ a[href*="chatgpt.com"].ai-copied::after { content: 'Copied'; }
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Get your Smart Agentic Wallet: Altana XP's onboarding, framed       */
+/* ------------------------------------------------------------------ */
+
+.home-onboard-intro {
+  margin: -10px 0 18px;
+  font-size: 15px;
+  color: var(--vocs-color_text2);
+}
+
+/* The frame pads its flow by 2px so focus rings are not clipped; the
+   matching negative margin keeps its cards on the column's edges. */
+.onboard-frame {
+  margin: 0 -2px;
+}
+
+/* The same color scheme as the flow inside, which follows the docs' theme:
+   a frame whose scheme differs from the page's gets an opaque backdrop. */
+.onboard-frame iframe {
+  display: block;
+  width: 100%;
+  height: 640px;
+  border: 0;
+  background: transparent;
+  color-scheme: light;
+}
+.dark .onboard-frame iframe {
+  color-scheme: dark;
 }

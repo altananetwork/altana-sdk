@@ -15,10 +15,10 @@ const baseUrl =
 
 export default defineConfig({
   title: "Altana",
-  titleTemplate: "%s · Altana",
+  titleTemplate: "%s | Altana",
   // Also the opening line of llms.txt and llms-full.txt.
   description:
-    "Altana is the self-custodial stack for agentic finance, enabling AI agents to execute across any open protocol under user-defined rules.",
+    "Altana is the self custodial stack for agentic finance, enabling agents to execute across any open protocol under rules you define. Live on mainnet across BNB Chain, Ethereum, Celo, and Base.",
   rootDir: ".",
   baseUrl,
   ogImageUrl:
@@ -120,7 +120,7 @@ export default defineConfig({
             { text: "llms-full.txt", link: "https://docs.altana.network/llms-full.txt" },
           ],
         },
-        { text: "Create a smart agentic wallet", link: "/getting-started/create-agentic-wallet" },
+        { text: "Create a Smart Agentic Wallet", link: "/getting-started/create-agentic-wallet" },
         { text: "Passkey wallet quickstart", link: "/getting-started/passkey" },
         { text: "Private key wallet quickstart", link: "/getting-started/private-key" },
       ],
@@ -232,6 +232,19 @@ export default defineConfig({
       ],
     },
   ],
+  // The onboarding frame on the Welcome page loads /onboard from Altana XP.
+  // vercel.json rewrites it in production; this does the same in dev, at the
+  // XP app named by XP_ORIGIN (a local one) or the live one.
+  vite: {
+    server: {
+      proxy: {
+        "/onboard": {
+          target: process.env.XP_ORIGIN || "https://xp.altana.network",
+          changeOrigin: true,
+        },
+      },
+    },
+  },
   theme: {
     accentColor: {
       light: "#3665E4",

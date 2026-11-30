@@ -1,12 +1,12 @@
 ---
 title: Create a Smart Agentic Wallet
-description: "Create an Altana smart agentic wallet: a smart account with a global onchain registry of permissions, accessible by any authorized agent."
+description: "Create an Altana Smart Agentic Wallet. Your agents act from it within the permissions you set, and every authorized key is recorded in the onchain Keystore."
 ---
 
 import { Eyebrow } from '../../components/Eyebrow'
 
 import { useState, useEffect } from 'react'
-import { PasskeyDemo } from '../../components/PasskeyDemo'
+import { OnboardFrame } from '../../components/OnboardFrame'
 import { NetworkPicker, OnNetwork, NetworkBadge, NetworkSymbol } from '../../components/Network'
 
 export function WalletTabSwitcher() {
@@ -62,9 +62,9 @@ export function WalletTabSwitcher() {
 
 <Eyebrow>Getting Started</Eyebrow>
 
-# Create a smart agentic wallet
+# Create a Smart Agentic Wallet
 
-A smart agentic wallet gives any authorized agent permissioned access to your onchain assets through Altana's global [Keystore](/concepts/keystore): a public onchain registry of authorized keys.
+A Smart Agentic Wallet gives any authorized agent permissioned access to your onchain assets through Altana's global [Keystore](/concepts/keystore): a public onchain registry of authorized keys.
 
 You own the wallet. Agents get scoped, expiring, revocable keys. Every permission is verifiable by anyone, from any chain, with a free read.
 
@@ -85,17 +85,13 @@ You own the wallet. Agents get scoped, expiring, revocable keys. Every permissio
 
 <WalletTabSwitcher />
 
-<p className="admin-key-lead">Which network?</p>
-
-<NetworkPicker />
-
 <div id="wallet-tab-passkey">
 
 ## Try it live
 
-Each call hits the Altana SDK against <NetworkBadge />. Your passkey stays on your device.
+Your passkey stays on your device.
 
-<PasskeyDemo />
+<OnboardFrame />
 
 ## [Build this into your own app →](/use-cases/1b-passkey-delegates-to-agent#build-this-in-your-own-app)
 
@@ -104,6 +100,10 @@ Step-by-step code walkthrough for integrating a passkey wallet into your browser
 </div>
 
 <div id="wallet-tab-private-key" style={{ display: 'none' }}>
+
+<p className="admin-key-lead">Which network?</p>
+
+<NetworkPicker />
 
 ## Get started with the SDK
 
