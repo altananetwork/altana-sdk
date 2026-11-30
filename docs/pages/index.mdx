@@ -1,6 +1,6 @@
 ---
 title: Welcome
-description: Altana is the self-custodial stack for agentic finance, enabling AI agents to execute across any open protocol under user-defined rules. Live on mainnet across BNB Chain, Ethereum, Celo, and Base.
+description: Altana is the self custodial stack for agentic finance, enabling agents to execute across any open protocol under rules you define. Live on mainnet across BNB Chain, Ethereum, Celo, and Base.
 showOutline: false
 showAiCta: false
 content:
@@ -16,8 +16,8 @@ import {
   CodeIcon,
   ServerIcon,
   LayersIcon,
-  ZapIcon,
 } from "../components/icons";
+import { OnboardFrame } from "../components/OnboardFrame";
 
 <div className="home-header">
   <h1 className="home-title">
@@ -26,7 +26,7 @@ import {
   </h1>
 
   <div className="home-intro">
-    <p>Altana is the self-custodial stack for agentic finance, enabling AI agents to execute across any open protocol under user-defined rules.</p>
+    <p>Altana is the self custodial stack for agentic finance, enabling agents to execute across any open protocol under rules you define.</p>
     <p>Give an agent provable, revocable authority to act onchain, scoped by spend caps, allowed contracts, and expiry you set, never your keys.<br />Every permission lives in an open onchain Keystore that any app or agent can verify, not a vendor backend you have to trust.</p>
     <p>Build with the TypeScript SDK, or operate through Claude, Cursor, or any MCP client.</p>
   </div>
@@ -59,7 +59,7 @@ import {
   <a href="/getting-started/create-agentic-wallet">
     <span className="path-icon"><WalletIcon /></span>
     <span className="path-copy">
-      <span className="path-title">Create a smart agentic wallet</span>
+      <span className="path-title">Create a Smart Agentic Wallet</span>
       <span className="path-desc">Your first wallet, session grant, and transaction.</span>
     </span>
     <span className="path-arrow">→</span>
@@ -123,14 +123,11 @@ https://docs.altana.network/llms-full.txt
 </div>
 </div>
 
-<a className="home-demo-banner" href="/getting-started/create-agentic-wallet">
-  <span className="banner-icon"><ZapIcon size={22} /></span>
-  <span className="banner-copy">
-    <span className="banner-title">Try it live</span>
-    <span className="banner-desc">Create a smart agentic wallet and run a real onchain transaction in your browser, with a passkey or a private key. No code required.</span>
-  </span>
-  <span className="banner-cta" aria-hidden="true">→</span>
-</a>
+<div className="home-section-label">No code</div>
+<h2 className="home-section-title" id="wallet">Get your Smart Agentic Wallet</h2>
+<p className="home-onboard-intro">Set up in minutes. Start with 3,000 XP.</p>
+
+<OnboardFrame />
 
 <div className="home-section-label">Explore the docs</div>
 

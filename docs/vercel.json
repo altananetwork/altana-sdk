@@ -12,5 +12,9 @@
     { "source": "/sdk/bnb-testnet", "destination": "/sdk/setup", "permanent": true },
     { "source": "/sdk/celo", "destination": "/sdk/setup", "permanent": true },
     { "source": "/sdk/celo-sepolia", "destination": "/sdk/setup", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/onboard", "destination": "https://xp.altana.network/onboard" },
+    { "source": "/onboard/:path*", "destination": "https://xp.altana.network/onboard/:path*" }
   ]
 }

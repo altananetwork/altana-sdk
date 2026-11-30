@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 
 /**
  * Shared presentational primitives for the interactive demos
- * (PasskeyDemo, PasskeyAgentDemo). No SDK calls live here.
+ * (PasskeyAgentDemo). No SDK calls live here.
  */
 
 export type StepStatus = 'idle' | 'loading' | 'done' | 'error'
