@@ -11,7 +11,7 @@ import { keccak256, parseTransaction, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { celoSepolia } from "viem/chains";
 
-import { describeError, settlePayment, type SettleClients } from "./settle.js";
+import { describeError, findTransferLogIndex, settlePayment, type SettleClients } from "./settle.js";
 import { U_TOKEN, USAT_CELO, USDC_CELO, USDC_CELO_SEPOLIA, USDT_CELO } from "./tokens.js";
 import type { DecodedPayment, MerchantConfig } from "./types.js";
 
@@ -38,7 +38,7 @@ function rpcError(short: string, details?: string) {
 type Fakes = {
   sendRaw?: (raw: Hex) => Promise<unknown>;
   getTransaction?: () => Promise<unknown>;
-  receipt?: (hash: Hex) => Promise<{ transactionHash: Hex; status: "success" | "reverted" }>;
+  receipt?: (hash: Hex) => Promise<{ transactionHash: Hex; status: "success" | "reverted"; logs?: unknown[] }>;
 };
 /** Fake clients around a real local signer: signing is real, the chain is not. */
 function fakeClients(f: Fakes = {}) {
@@ -228,5 +228,48 @@ describe("Celo Sepolia settlement (chainId 11142220)", () => {
       );
       expect(calls.sendRaw).toBe(0);
     });
+  });
+});
+
+describe("transferLogIndex", () => {
+  const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+  const pad = (a: string) => "0x" + "0".repeat(24) + a.slice(2).toLowerCase();
+  const word = (n: bigint) => ("0x" + n.toString(16).padStart(64, "0")) as Hex;
+  const payer = PAYMENT.authorization!.from;
+  const token = U_TOKEN[56].address;
+  const transferLog = (o: { address?: string; from?: string; to?: string; value?: bigint; logIndex: number }) => ({
+    address: o.address ?? token,
+    topics: [TRANSFER, pad(o.from ?? payer), pad(o.to ?? PAY_TO)],
+    data: word(o.value ?? 5n),
+    logIndex: o.logIndex,
+  });
+
+  test("reports the index of the exact Transfer log on a confirmed settlement", async () => {
+    const { clients } = fakeClients({
+      receipt: async (hash) => ({
+        transactionHash: hash,
+        status: "success",
+        logs: [
+          transferLog({ value: 4n, logIndex: 1 }), // wrong amount
+          transferLog({ to: "0x00000000000000000000000000000000000000b0", logIndex: 2 }), // wrong recipient
+          transferLog({ logIndex: 3 }),
+        ],
+      }),
+    });
+    const r = await settlePayment(PAYMENT, CFG, clients);
+    expect(r.settlement).toBe("confirmed");
+    expect(r.transferLogIndex).toBe(3);
+  });
+
+  test("leaves it out when no log matches", async () => {
+    const { clients } = fakeClients();
+    const r = await settlePayment(PAYMENT, CFG, clients);
+    expect(r.settlement).toBe("confirmed");
+    expect("transferLogIndex" in r).toBe(false);
+  });
+
+  test("ignores a Transfer from another token contract", () => {
+    const other = "0x00000000000000000000000000000000000000c0";
+    expect(findTransferLogIndex([transferLog({ address: other, logIndex: 0 })], { token, from: payer, to: PAY_TO, value: 5n })).toBeUndefined();
   });
 });

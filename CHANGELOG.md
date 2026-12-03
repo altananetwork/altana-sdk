@@ -22,6 +22,12 @@ version may contain breaking changes.
 
 ### Added
 
+- **`@altananetwork/x402-server`: `transferLogIndex` on confirmed settlements.**
+  `settlePayment` now also returns the receipt index of the token `Transfer`
+  log that moved exactly this payment (payer to payTo, for the paid amount),
+  when it finds one. A seller can use it to tie its own order or receipt
+  record to that one transfer. Optional field; nothing else changes.
+
 - **Attribution tags (ERC-8021).** Every transaction sent with `execute`
   carries a short public tag naming the app it came from: `altana`, and your
   own code after it with `createClient({ chains, appCode: "my_app" })`. A code

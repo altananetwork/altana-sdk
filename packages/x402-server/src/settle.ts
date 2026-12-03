@@ -132,7 +132,37 @@ export type SettleResult = {
    * configurable (`FacilitatorConfig.rails`).
    */
   settledVia: "merchant" | "facilitator";
+  /**
+   * Index, within the receipt, of the token `Transfer` log that moved exactly
+   * this payment (payer → payTo, for the paid amount). Set only on a
+   * `confirmed` merchant settlement when that log is found. It lets a seller
+   * point at the one transfer a payment produced, for example to tie its own
+   * receipt or order record to it.
+   */
+  transferLogIndex?: number;
 };
+
+const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+type ReceiptLog = { address: string; topics: readonly string[]; data: string; logIndex: number | null };
+
+/** The receipt index of the `Transfer(from, to, value)` log emitted by `token`, if there is exactly that log. */
+export function findTransferLogIndex(
+  logs: readonly ReceiptLog[] | undefined,
+  want: { token: Address; from: Address; to: Address; value: bigint },
+): number | undefined {
+  const topicAddress = (topic: string | undefined) => (topic ? `0x${topic.slice(-40)}`.toLowerCase() : "");
+  for (const log of logs ?? []) {
+    if (log.address.toLowerCase() !== want.token.toLowerCase()) continue;
+    if (log.topics[0]?.toLowerCase() !== TRANSFER_TOPIC || log.topics.length !== 3) continue;
+    if (topicAddress(log.topics[1]) !== want.from.toLowerCase()) continue;
+    if (topicAddress(log.topics[2]) !== want.to.toLowerCase()) continue;
+    if (!/^0x[0-9a-fA-F]+$/.test(log.data) || BigInt(log.data) !== want.value) continue;
+    if (log.logIndex === null || log.logIndex === undefined) continue;
+    return log.logIndex;
+  }
+  return undefined;
+}
 
 /** viem's one-line message plus the node's detail; never the URL/request dump. */
 export function describeError(e: unknown): string {
@@ -158,6 +188,8 @@ export async function settlePayment(
 ): Promise<SettleResult> {
   let to: Address;
   let data: Hex;
+  // The Transfer log this settlement must produce, to report its index.
+  let expected: { token: Address; from: Address; to: Address; value: bigint };
 
   if (d.rail === "eip3009") {
     // The rail for this payment's own token, not the first eip3009 rail: with
@@ -167,6 +199,7 @@ export async function settlePayment(
     if (!rail) throw new Error(`settle: no eip3009 rail configured for ${d.token}`);
     const a = d.authorization!;
     to = rail.token.address;
+    expected = { token: rail.token.address, from: a.from, to: a.to, value: BigInt(a.value) };
     data = encodeFunctionData({
       abi: EIP3009_ABI,
       functionName: "transferWithAuthorization",
@@ -180,6 +213,7 @@ export async function settlePayment(
       deadline: BigInt(p.deadline),
     };
     const transferDetails = { to: cfg.payTo, requestedAmount: BigInt(p.permitted.amount) };
+    expected = { token: p.permitted.token, from: d.payer, to: cfg.payTo, value: BigInt(p.permitted.amount) };
     to = PERMIT2_ADDRESS;
     data =
       d.rail === "permit2-witness"
@@ -222,7 +256,16 @@ export async function settlePayment(
   if (receipt.status !== "success") {
     throw new Error(`settle: transaction ${txHash} reverted`);
   }
-  return { txHash, settlement: "confirmed", settledVia: "merchant" };
+  const transferLogIndex = findTransferLogIndex(
+    (receipt as { logs?: readonly ReceiptLog[] }).logs,
+    expected,
+  );
+  return {
+    txHash,
+    settlement: "confirmed",
+    settledVia: "merchant",
+    ...(transferLogIndex !== undefined && { transferLogIndex }),
+  };
 }
 
 /**
